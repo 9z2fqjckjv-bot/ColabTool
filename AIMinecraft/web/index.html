@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProjectZ — AIMinecraft (GCP Version) 公式情報発信・解説サイト（Assistコード反映版）</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body>
+  <!-- 注意書きトップバー -->
+  <div class="ai-notice-bar">
+    ⚠️ <strong>注意書き：</strong>この計画には、AIの活用が前提になっています。あらかじめご承知おきください。
+  </div>
+
+  <!-- ヘッダーナビゲーション -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand-logo">
+        <span>🌐 ProjectZ</span>
+        <span class="brand-badge">AIMinecraft GCP Ver.</span>
+      </a>
+      <nav class="nav-links">
+        <a href="./index.html" class="nav-link active">📡 情報発信・解説トップ</a>
+        <a href="#organization" class="nav-link">🏢 193名組織＆6専門職</a>
+        <a href="#live-portal" class="nav-link">🗺️ 行動日記＆自動縮尺地図</a>
+        <a href="#gcp-architecture" class="nav-link">🖥️ H200×8 ＆ 費用表</a>
+        <a href="#rules" class="nav-link">📜 15の行動ルール</a>
+        <a href="./crowdfunding.html" class="btn btn-amber">💎 クラウドファンディング特設へ</a>
+        <button class="btn btn-primary open-assist-modal-btn" type="button">✨ Assist出力コード取込・改善</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ヒーローセクション -->
+    <section class="hero">
+      <div class="hero-tags">
+        <span class="tag" id="assist-status-badge">✅ GCP Gemini Cloud Assist 設計・見積もり完全反映済</span>
+        <span class="tag cyan">a3-ultragpu-8g (8x H200 1,128GB VRAM) + c4-standard-192</span>
+        <span class="tag amber">Fast VPC (200+ Gbps) ＆ Local NVMe RAID-0 (12TB)</span>
+        <span class="tag purple">gs://projectz-vaults 5分毎ゼロダウンタイム同期</span>
+      </div>
+      <h1>ProjectZ — Qwen3-235B-A22B × 193名の自律AI企業文明 × 2,000名同時観戦</h1>
+      <p class="lead">
+        GCP上の <strong><code>a3-ultragpu-8g</code> (8x NVIDIA H200 / 1,128GB VRAM)</strong> で稼働する
+        <strong><code>Qwen3-235B-A22B</code> (FP8 MoE Cognitive Engine)</strong> ＆ <strong><code>Qwen2.5-VL-72B-Instruct</code> (VLM画面・テレメトリ解析)</strong> と、
+        <strong><code>c4-standard-192</code> (Folia + Velocity + GeyserMC)</strong> を 200+ Gbps Fast VPC で直結。
+        <strong>193名の物理AIPlayer</strong> と <strong>2,000名の人間スペクテイター（Java版/統合版）</strong> が24時間365日共存する超大型研究プロジェクトです。
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+        <a href="./crowdfunding.html" class="btn btn-amber">🚀 クラファン4段階サブスク＆見返りレポートを見る</a>
+        <button class="btn btn-primary open-assist-modal-btn" type="button">✨ Assist出力コードを確認・再編集する</button>
+        <a href="../assist_output.md" class="btn btn-outline" target="_blank">📄 Assist回答レポート(.md)を開く</a>
+      </div>
+
+      <!-- KPI サマリー -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">搭載LLM &amp; VLM スタック (vLLM/SGLang)</div>
+          <div class="kpi-value" id="kpi-llm-model">Qwen3-235B-A22B (FP8)</div>
+          <div class="kpi-sub" id="kpi-llm-sub">+ Qwen2.5-VL-72B (8x H200 1,128GB VRAM)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">サーバー収容人数 (Folia + Velocity)</div>
+          <div class="kpi-value" id="kpi-total-cap">2,193 名</div>
+          <div class="kpi-sub">物理AIPlayer 193名 (釣り3名動的編成) ＋ Spectator 2,000名</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ホストPCローカルストレージ</div>
+          <div class="kpi-value" id="kpi-storage">Local NVMe RAID-0 (12TB+)</div>
+          <div class="kpi-sub">5分毎 gs://projectz-vaults 無停止スナップショット保護</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">24/7/365 稼働コスト (1 USD = 150 JPY)</div>
+          <div class="kpi-value" id="kpi-monthly-cost">¥6,999,758 / 月 (1年CUD)</div>
+          <div class="kpi-sub" id="kpi-annual-cost">3年CUD: ¥5,051,255/月 | On-Demand: ¥11,005,011/月</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Assist Section 5: Real-Time Telemetry API Integration & Web Component -->
+    <section class="section" id="telemetry">
+      <projectz-telemetry-monitor></projectz-telemetry-monitor>
+    </section>
+
+    <!-- セクション1: 専用Web機能プレビュー（ルール11・12・13：自動縮尺マップ ＆ 筆と本 行動日記 ＆ IDシステム） -->
+    <section class="section" id="live-portal">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">🗺️ 専用Webページ機能：自動縮尺レーダーマップ ＆ 筆と本（行動日記） ＆ IDシステム</h2>
+          <p class="section-desc">
+            ルール11（筆と本による行動日記のWeb公開）、ルール12（ID登録と <code>AZ-104_YourName</code> 形式のGold Sponsor命名対応）、ルール13（自動縮尺マップ）の統合ビューアです。
+          </p>
+        </div>
+        <button class="btn btn-outline" id="toggle-autoscale-btn" type="button">🔄 自動縮尺: ON (ルール13)</button>
+      </div>
+
+      <div class="radar-layout">
+        <!-- 左: 2D 自動縮尺レーダーマップ -->
+        <div class="radar-canvas-box">
+          <canvas id="radarCanvas"></canvas>
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-top:0.65rem; font-size:0.8rem; color:var(--text-secondary);">
+            <span>🟡 総合管理長(1)</span>
+            <span>🟢 資材収集係(19) [5チャンク圏]</span>
+            <span>🔵 拠点管理係(52) [本拠地＋専門職6名]</span>
+            <span>🟣 釣り(動的3名) [10チャンク圏]</span>
+            <span>🔴 探索係(121) [10チャンク圏・洞窟3班/ネザー/エンド/古代都市]</span>
+          </div>
+        </div>
+
+        <!-- 右: 筆と本（行動日記）＆ IDコマンド送信 -->
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div class="card">
+            <label for="diary-bot-select" style="display:block; font-size:0.85rem; color:var(--text-secondary); margin-bottom:0.4rem;">
+              📖 閲覧するAIPlayerの「筆と本（行動日記）」をIDで選択（ルール11・12）：
+            </label>
+            <select id="diary-bot-select" style="width:100%; padding:0.55rem; background:#090d16; color:var(--text-primary); border:1px solid var(--border-color); border-radius:8px; margin-bottom:0.85rem;"></select>
+
+            <div class="diary-book">
+              <div class="diary-book-header" id="diary-header-info"></div>
+              <div class="diary-page-content" id="diary-page-text"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1rem; margin-bottom:0.4rem;">💬 ID指定チャット・コマンド伝達テスト（ルール4・ルール12）</h3>
+            <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:0.6rem;">
+              初回スポーン時に登録されたID（例: <code>AZ-001</code>, <code>AZ-104_GoldSponsor</code>, <code>AZ-042</code>）で呼び出し・状況確認を行えます。
+            </p>
+            <div style="display:flex; gap:0.5rem; margin-bottom:0.65rem;">
+              <input type="text" id="id-command-input" placeholder="例: @AZ-104_GoldSponsor 第2洞窟班のダイヤ採掘量を報告せよ" style="flex:1; padding:0.55rem 0.75rem; background:#090d16; color:#fff; border:1px solid var(--border-color); border-radius:8px;">
+              <button class="btn btn-primary" id="id-command-send-btn" type="button">ID送信</button>
+            </div>
+            <div id="id-command-log" style="background:#060a12; border:1px solid var(--border-color); border-radius:8px; padding:0.65rem; font-size:0.82rem; max-height:110px; overflow-y:auto;">
+              <div style="color:var(--text-muted);">[システム待機中] IDコマンドを入力するとピラミッド伝達ログが表示されます。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- セクション2: GCP VPC トポロジ ＆ 完全コスト内訳表 (Assist Section 1, 2, 3) -->
+    <section class="section" id="gcp-architecture">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">🖥️ GCP VPC Networking トポロジ ＆ 24/7/365 稼働コスト完全内訳表</h2>
+          <p class="section-desc">
+            Gemini Cloud Assist により算出された <code>a3-ultragpu-8g</code> (8x H200) ＋ <code>c4-standard-192</code> のデュアルホスト構成と、On-Demand / 1-Yr CUD / 3-Yr CUD の全コスト比較です。
+          </p>
+        </div>
+        <button class="btn btn-primary open-assist-modal-btn" type="button">✨ Assist出力コードを確認・編集</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1.25rem;">
+        <div class="card">
+          <h3>🖧 1. GCP VPC Networking &amp; Dual-Host Topology</h3>
+          <pre id="gcp-ascii-diagram" style="background:#060a12; color:#34d399; padding:1rem; border-radius:8px; font-size:0.76rem; overflow-x:auto; margin-top:0.65rem; border:1px solid var(--border-color);"></pre>
+        </div>
+
+        <div class="card">
+          <h3>🚀 2. Latest Qwen LLM &amp; VLM Deployment Stack + Backup Guardrail</h3>
+          <ul style="padding-left:1.2rem; font-size:0.88rem; color:var(--text-secondary); margin-top:0.65rem;">
+            <li style="margin-bottom:0.5rem;">
+              <strong style="color:#34d399;">Cognitive Engine (GPUs 0..5 on a3-ultragpu-8g):</strong><br>
+              <code>Qwen3-235B-A22B</code> (MoE Cognitive Engine in FP8) を vLLM / SGLang 上で Chunked Pre-fill ＆ Prefix Caching 有効化で起動し、193体の多ターン思考を高速処理。
+            </li>
+            <li style="margin-bottom:0.5rem;">
+              <strong style="color:#22d3ee;">Vision &amp; Telemetry Analyzer (GPUs 6..7 on a3-ultragpu-8g):</strong><br>
+              <code>Qwen2.5-VL-72B-Instruct</code> が Minecraft サーバー画面とホストPC全体のメトリクスを常時解析し、随時更新レポートとエンドロール到達時の最終ゲームクリアレポートを生成。
+            </li>
+            <li>
+              <strong style="color:#fbbf24;">Real-Time Zero-Downtime Backup Guardrail:</strong><br>
+              Local NVMe SSD RAID-0 (12TB) の非冗長性を補完するため、Systemd + <code>rclone/gcloud</code> が5分毎にチャンク・SQLite行動日記・ログを <code>gs://projectz-vaults</code> へ無停止同期。
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Infrastructure Component</th>
+              <th>Billing Model</th>
+              <th>Monthly Cost (USD)</th>
+              <th>Monthly Cost (JPY)</th>
+              <th>Annual Cost (USD)</th>
+              <th>Annual Cost (JPY)</th>
+            </tr>
+          </thead>
+          <tbody id="gcp-spec-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- セクション3: AIPlayer 193名 組織体制ピラミッド＆Assist 6専門職 -->
+    <section class="section" id="organization">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">🏢 AIPlayer 役割と人数（物理193名完全整合 ＆ 必須6専門職）</h2>
+          <p class="section-desc">
+            理論合計196名 (1 + 19 + 52 + 3 + 121) を物理193枠へ整合させる「釣りユニット3名の動的編成」と、バニラ攻略に不可欠な「6名の新規専門職」を統合した組織構造です。
+          </p>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="org-filter-bar"></div>
+      <div id="org-cards-container"></div>
+
+      <!-- Assist Headcount Reconciliation & 6 Essential Progression Roles -->
+      <div class="section-header" style="margin-top:2.25rem;">
+        <div>
+          <h3 class="section-title">🧩 Headcount Reconciliation ＆ 新規必須クラフト・技術専門職（6名）</h3>
+          <p class="section-desc">
+            Gemini Cloud Assist により定義された人数整合性ロジックと、ゲームクリア（エンドロール到達）を確実に達成するための4職種6名の配置仕様です。
+          </p>
+        </div>
+      </div>
+      <div class="grid-3" id="supplement-roles-container"></div>
+    </section>
+
+    <!-- セクション4: 行動時の15ルール -->
+    <section class="section" id="rules">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">📜 AIPlayer 行動時の15ルール（完全準拠仕様）</h2>
+          <p class="section-desc">
+            バニラに近い環境（ルール10）を維持しながら、193名のAI社会秩序と2,000名のスペクテイター観戦を両立する15の行動規範です。
+          </p>
+        </div>
+      </div>
+      <div class="grid-3" id="rules-grid-container"></div>
+    </section>
+
+    <!-- セクション5: Gemini Cloud Assist 反映レポート全文ビューア -->
+    <section class="section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+          <h3>🤖 GCP Gemini Cloud Assist 取得レポート＆コード全文</h3>
+          <button class="btn btn-outline open-assist-modal-btn" type="button">📋 マークダウンを編集・再反映</button>
+        </div>
+        <div class="assist-markdown-output" id="assist-raw-viewer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Gemini Cloud Assist コード取込＆サイト改善モーダル -->
+  <div class="modal-backdrop" id="assist-modal-backdrop">
+    <div class="modal-window">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <h2 style="font-size:1.35rem;">✨ GCP Gemini Cloud Assist 出力コード取込・Webサイト改善ツール</h2>
+        <button class="btn btn-outline" id="close-assist-modal-btn" type="button">✕ 閉じる</button>
+      </div>
+      <p style="font-size:0.9rem; color:var(--text-secondary);">
+        GCP上の Gemini Cloud Assist から出力された内容はすでに初期統合されています。追加のコードや変更がある場合は以下に貼り付けて「サイトへ反映して改善」をクリックしてください。
+      </p>
+      <textarea class="code-textarea" id="assist-code-textarea" placeholder="ここに Gemini Cloud Assist のマークダウン/JSONコードを貼り付けてください..."></textarea>
+      <div id="assist-parse-status" style="font-size:0.9rem; color:#34d399; margin-bottom:0.85rem;"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem; justify-content:space-between;">
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="apply-assist-code-btn" type="button">🚀 サイトへ反映して改善</button>
+          <button class="btn btn-amber" id="export-assist-data-btn" type="button">💾 更新済み assist_data.js を保存</button>
+        </div>
+        <button class="btn btn-outline" id="reset-assist-code-btn" type="button">Assist反映済デフォルトに戻す</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- フッター（コピーライト＆注意書き厳守） -->
+  <footer class="site-footer">
+    <p class="copyright">©︎ ProjectZ Powerd by zuyasi &amp; Nanndemoya（Nanndemoyaは、クラウドファンディング周りの機能のために提携する。）</p>
+    <p class="notice">注意書き：この計画には、AIの活用が前提になっています。あらかじめご承知おきください。</p>
+  </footer>
+
+  <script src="./assist_data.js"></script>
+  <script src="./app.js"></script>
+</body>
+
+</html>

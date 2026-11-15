@@ -1,0 +1,250 @@
+================================================================================
+ProjectZ (AIMinecraft GCP Version)
+GCP実行のための事前下準備ガイド ＆ Gemini Cloud Assist 専用英語プロンプト
+================================================================================
+©︎ ProjectZ Powerd by zuyasi & Nanndemoya（Nanndemoyaは、クラウドファンディング周りの機能のために提携する。）
+注意書き：この計画には、AIの活用が前提になっています。あらかじめご承知おきください。
+================================================================================
+
+【目次】
+第1部：GCP上でProjectZを実行するために必要な下準備（事前準備マニュアル）
+第2部：GCP上の Gemini Cloud Assist に入力する英語プロンプト（コピペ用）
+第3部：Gemini Cloud Assist の回答を使って下書きWebサイトを改善する手順
+
+
+================================================================================
+第1部：GCP上でProjectZを実行するために必要な下準備（事前準備マニュアル）
+================================================================================
+
+ProjectZ は、最新・最高性能の Qwen LLM（および画面解析用マルチモーダルVLM）を稼働させつつ、
+Java版・統合版（Bedrock）対応の最新Minecraftサーバー上で「193名（補填含め最大196名）の自律AIPlayer」と
+「2,000名の一般スペクテイター」の合計 2,193名 を24時間365日・ホストPCのローカルストレージ（Local NVMe SSD）
+基盤で常時稼働させる超大型プロジェクトです。
+
+GCP上で構築を開始する前、および Gemini Cloud Assist に詳細設計・見積もりを出力させる前に、
+以下の下準備（ステップ1〜ステップ5）を実施してください。
+
+--------------------------------------------------------------------------------
+ステップ 1：GCPプロジェクトの作成と課金・上限解放の準備
+--------------------------------------------------------------------------------
+1. Google Cloud Console (https://console.cloud.google.com/) にアクセスします。
+2. ProjectZ 専用のプロジェクト（例: `projectz-aiminecraft-prod`）を新規作成します。
+3. 「お支払い（Billing）」から有効な請求先アカウントをリンクします。
+   ※大型GPUインスタンス（A3 / A4 シリーズ等）や大容量 Local NVMe SSD を利用するため、
+     無料トライアル枠ではなく「有料アカウント（Paid Account）」へのアップグレードが必須です。
+
+--------------------------------------------------------------------------------
+ステップ 2：Cloud Shell で必要な GCP API を一括有効化する
+--------------------------------------------------------------------------------
+GCPコンソール右上の「Cloud Shell をアクティブにする」をクリックし、以下のコマンドを実行して
+ProjectZ の構築および Gemini Cloud Assist の詳細分析に必要なAPIを有効化します。
+
+```bash
+# プロジェクトIDを設定（ご自身のプロジェクトIDに変更してください）
+export PROJECT_ID="projectz-aiminecraft-prod"
+gcloud config set project ${PROJECT_ID}
+
+# Gemini Cloud Assist・Compute Engine・GPU・監視系APIの一括有効化
+gcloud services enable \
+  cloudaicompanion.googleapis.com \
+  compute.googleapis.com \
+  container.googleapis.com \
+  aiplatform.googleapis.com \
+  monitoring.googleapis.com \
+  logging.googleapis.com \
+  dns.googleapis.com \
+  networksecurity.googleapis.com \
+  servicenetworking.googleapis.com \
+  iam.googleapis.com
+```
+
+--------------------------------------------------------------------------------
+ステップ 3：GPU・高性能CPU・Local NVMe SSD のクォータ（割り当て上限）事前確認と申請
+--------------------------------------------------------------------------------
+ProjectZ では「最高性能の最新 Qwen LLM の快適動作」「2,193名同時接続」「ローカルストレージ完結」を
+満たすため、初期状態のGCPクォータ上限を引き上げる申請（Quota Increase Request）が必要です。
+「IAM と管理」>「割り当てとシステム上限（Quotas）」から、対象リージョン（推奨：`us-central1` または `asia-northeast1`）
+にて以下のクォータを確認・申請してください。
+
+1. 【LLM推論・画面分析ホスト用 GPU クォータ】
+   - 推奨モデル候補A（オープンウェイト最高峰 MoE）：`Qwen3-235B-A22B` または `Qwen3.8-Max` + `Qwen2.5-VL-72B` / `Qwen3-VL`
+   - 申請対象クォータ：
+     * `NVIDIA H100 80GB GPUs (A3 series)` : 8〜16 GPUs（`a3-highgpu-8g` または `a3-megagpu-8g` 用）
+     * または `NVIDIA H200 141GB GPUs (A3 Ultra)` : 8 GPUs（`a3-ultragpu-8g` 用）
+     * または `NVIDIA A100 80GB GPUs (A2 Ultra)` : 8 GPUs（`a2-ultragpu-8g` 用）
+
+2. 【Minecraftサーバー（2,193名収容）＆ AIPlayer 193体 実行ホスト用 CPU クォータ】
+   - 申請対象クォータ：
+     * `C4 CPUs` または `C3 CPUs` : 192〜288 vCPUs
+       （Folia マルチスレッドサーバー + Velocity Proxy + GeyserMC + 193 Mineflayer Bot Swarm + Web Portal + 分析基盤）
+
+3. 【ホストPCローカルストレージ（Local NVMe SSD）クォータ】
+   - 指示書要件「ProjectZに必要なストレージは、ホストPCのローカルストレージで賄う」に準拠。
+   - 申請対象クォータ：
+     * `Local SSD (GB) per region` : 6,000 GB 〜 12,000 GB（6TB〜12TB NVMe RAID-0 構成用）
+       ※C3 / C4 / A3 インスタンスに直接アタッチされる Titanium Local NVMe SSD を使用し、
+         チャンクI/O・LLMウェイト・193名の行動日記DB・24時間365日監視ログを超低遅延でローカル保存します。
+       ※注意：Local SSD はインスタンス停止（Stop）時にデータが消去される仕様のため、
+         OS設定で「インスタンス終了時の削除を無効化（または24/365無停止運用＋ローカルRAIDミラーリング）」を構成します。
+
+--------------------------------------------------------------------------------
+ステップ 4：ネットワーク・ファイアウォール規則の下準備
+--------------------------------------------------------------------------------
+Java版と統合版（Bedrock Edition）の双方がアクセスでき、かつ専用Webページ（行動日記・自動縮尺地図・随時分析レポート）
+を公開するため、VPCファイアウォールで以下のポートを開放する準備を行います。
+
+- `TCP 25565` : Minecraft Java Edition クライアント接続用（Velocity / Paper / Folia）
+- `UDP 19132` (および UDP/TCP NetherNet ポート) : Minecraft 統合版（Bedrock Edition）GeyserMC + Floodgate クロスプレイ接続用
+- `TCP 80 / 443` : ProjectZ 専用Webポータル（行動日記・リアルタイム自動縮尺マップ・LLM随時分析レポート・クラファンサイト）公開用
+
+--------------------------------------------------------------------------------
+ステップ 5：Gemini Cloud Assist の起動とプロンプト入力手順
+--------------------------------------------------------------------------------
+1. GCPコンソール上部のツールバーにある「Gemini（星型アイコン / Gemini Cloud Assist）」をクリックします。
+2. 下記の【第2部：Gemini Cloud Assist 専用英語プロンプト】の `=== PROMPT START ===` から
+   `=== PROMPT END ===` までをコピーし、チャット欄に貼り付けて送信します。
+3. Gemini Cloud Assist が **マークダウン形式のコードブロック（```markdown ... ```）** で回答を出力します。
+   コードブロック右上の「コピー（Copy code）」ボタンで全文をコピーできます。
+   （※もし1回の出力トークン上限に達して途中で切れた場合は、`Continue inside a markdown code block from where you left off.` と入力してください。）
+
+
+================================================================================
+第2部：GCP上の Gemini Cloud Assist に入力する英語プロンプト（コピペ用）
+================================================================================
+
+※以下の `=== PROMPT START ===` の次の行から `=== PROMPT END ===` の前の行までをコピーして、
+  GCPコンソール上の Gemini Cloud Assist に入力してください。
+
+=== PROMPT START ===
+You are a Principal Google Cloud Platform (GCP) Infrastructure Architect, AI/LLM Systems Engineer, and Large-Scale Minecraft Server Performance Specialist.
+
+I am designing and deploying **"ProjectZ" (`AIMinecraft GCP Version`)**, a massive, never-ending (24/7/365) AI + Minecraft Java/Bedrock research project hosted on Google Cloud Platform.
+
+CRITICAL OUTPUT FORMATTING INSTRUCTION:
+You MUST wrap your ENTIRE response inside a SINGLE Markdown code block (` ```markdown ... ``` `) so that I can easily copy and paste the entire chat output with one click into my repository documentation and website updater tool. Do NOT place any conversational text outside the outer ` ```markdown ` fence. Inside your Markdown response, also include a structured JSON block (` ```json `) containing the key machine specs, monthly/annual cost breakdown (USD & JPY), and crowdfunding tier metrics so my draft website can automatically parse and apply your output.
+
+Please provide the latest, most accurate, production-grade GCP architecture, hardware specifications, budget/cost breakdown (no budget cap; prioritize maximum performance and stability), crowdfunding reward analysis, and implementation code based on the exact specifications below:
+
+---
+
+### 1. ProjectZ Core Specifications
+
+1. **LLM Model & Performance**:
+   - **Model Family**: Latest and highest-performing **Qwen** models.
+   - Evaluate and specify the optimal deployment on GCP for the latest flagship Qwen models:
+     - **Primary Cognitive & Strategic Reasoning Engine**: Latest Qwen flagship (e.g., **Qwen3.8-Max** [2.4T MoE / 95B active], **Qwen3-235B-A22B** [235B MoE / 22B active with hybrid thinking mode], or **Qwen 4 Max Preview**), plus high-speed tactical inference (**Qwen3-32B** / **Qwen3.8-27B** / **Qwen2.5-72B-Instruct**) using vLLM / SGLang with prefix caching.
+     - **Visual & Telemetry Analysis Engine**: Multimodal Qwen VLM (**Qwen2.5-VL-72B-Instruct** / **Qwen3-VL**) to continuously inspect the Minecraft server screen/viewports and analyze the entire Host PC's telemetry (CPU, GPU, RAM, Local NVMe I/O, TPS, MSPT, entity counts, agent task progress) to generate real-time updated reports 24/7/365.
+   - **Performance Requirement**: Uncompromised, ultra-low-latency inference capable of driving 193 concurrent autonomous AIPlayers while simultaneously running continuous server screen and host PC analytics.
+   - **Budget**: Unlimited / Unspecified (design for peak reliability and top performance first, then present clear monthly/annual GCP cost breakdowns for On-Demand, 1-Year CUD, and 3-Year CUD in both USD and JPY).
+
+2. **Server Host & Player Capacity (2,193 Concurrent Players)**:
+   - **Total Server Capacity**: **2,193 concurrent players**:
+     - **193 Autonomous AIPlayers** (active survival agents interacting with blocks, mobs, minecarts, dimensions, and chests).
+     - **2,000 Human Players** (connected simultaneously in **Spectator Mode** only, observing the AI civilization without interfering).
+   - **Minecraft Version & Cross-Play**:
+     - **Latest Minecraft Java Edition** (v26.3 / 1.21.4+ latest release).
+     - **Full Bedrock Edition Cross-Play**: Accessible from Minecraft Bedrock Edition clients (PC, Mobile, Console) via **GeyserMC + Floodgate** behind a high-performance **Velocity** proxy cluster and **Folia** (regionized multithreaded PaperMC fork) or sharded multi-server architecture capable of sustaining 20 TPS with 2,193 players.
+
+3. **Storage Constraint (Host PC Local Storage Only)**:
+   - All storage required for ProjectZ (Minecraft world dimensions, chunk regions, LLM model weights cache, SQLite/PostgreSQL agent memory & diaries, real-time analytics reports, and telemetry logs) **MUST be provisioned on the Host PC's local storage** (i.e., GCP **Local NVMe SSD / Titanium SSD** in RAID-0 attached directly to the host machine(s), rather than relying on network persistent disks for primary runtime storage). Detail how to configure multi-terabyte Local NVMe SSDs on GCP (e.g., 6 TB to 12 TB per host) and how to safeguard against data loss during 24/7/365 continuous operation.
+
+4. **24/7/365 Continuous Operation & Game Clear Lifecycle**:
+   - ProjectZ runs **24 hours a day, 365 days a year without end**.
+   - **Game Clear Milestone**: When the AIPlayers defeat the Ender Dragon, enter the exit portal, and trigger the **End Credits (End Poem)**, the system marks "Game Clear", aggregates and analyzes all gameplay metrics, diaries, resource logs, and survival statistics, and automatically sends a comprehensive Final Game Clear Analysis Report to the user—while continuing 24/7/365 sandbox operation afterward.
+
+---
+
+### 2. AIPlayer Corporate Organization (193 AIPlayers + Supplement Analysis)
+
+The AIPlayers operate as a hierarchical corporate organization (`Director General` > `Division Chiefs` > `Squad Leaders` > `Squad Members`):
+
+- **Director General (総合管理長)**: 1 AIPlayer (Oversees all 193 AIPlayers)
+- **Division 1: Resource Gathering Division (資材収集係 — Total: 19 AIPlayers, Chief: 1)**
+  - **Lumberjack Squad (木こり班 — Total: 7, Leader: 1)**: Tree felling (3), Plank/wood conversion (3), Inventory management (1) *[Note: verify 1+3+3+1=8 vs 7 headcount alignment]*
+  - **Stone Mining Squad (石掘り班 — Total: 5, Leader: 1)**: Stone mining (3), Inventory management (1)
+  - **Surface Ore Squad (表面鉱物収集班 — Total: 6, Leader: 1)**: Exposed surface Coal (1), Iron (1), Copper (1), Raw ore smelting to ingots (1), Inventory management (1)
+- **Division 2: Base Management Division (拠点管理係 — Total: 52 AIPlayers, Chief: 1)**
+  - **Farming Squad (農場班 — Total: 13, Leader: 1)**: Wheat (5), Carrots (3), Potatoes (3), Pumpkins (3) — all members handle seed gathering, farmland prep, planting, harvesting, and inventory *[Note: verify 1+5+3+3+3=15 vs 13 headcount alignment]*
+  - **Housing & Construction Squad (住居整備班 — Total: 12, Leader: 1)**: Exterior construction (5), Interior construction (5), Planner/Designer (1) — builds bases large enough for all AIPlayers to sleep.
+  - **Ranching Squad (牧場班 — Total: 14, Leader: 1)**: Sheep (2), Cows (3), Pigs (3), Chickens (2), Horses (3) — luring, pen building, breeding, shearing/management.
+  - **Security & Safety Squad (安全管理班 — Total: 12, Leader: 1)**: Lighting maintenance with Housing squad (3), Base defense against hostile mobs/raids (3), Member management [tracking who does what, when, and where] (3), Vanguard reconnaissance for base relocation (2).
+- **Independent Unit: Fishing (釣り — Total: 3 AIPlayers, no squad leader)**: Fishes within 10 chunks of the base for food supply.
+- **Division 3: Exploration Division (探索係 — Total: 121 AIPlayers, Chief: 1)**
+  - **Trading Squad (交易班 — Total: 8, Leader: 1)**: Villager exploration & trading (3), Wandering Trader (1), Piglin bartering (3 — joins other squads until the Nether is opened).
+  - **Cave Squads (洞窟班 — 22 AIPlayers per team × 3 Teams = 66 AIPlayers total)**:
+    - Per team (22): Squad Leader (1), Lighting maintenance (2), Ore extraction (3), Escort/Guard & mob drop collection (10), Minecart rail construction through lit caves (3), Field ore smelting & transport (3).
+  - **Nether Squad (ネザー班 — Total: 16, Leader: 1)**: Fortress conquest (5), Nether-exclusive resource gathering (5), Support (5). All members first gather materials to build and ignite the Nether Portal.
+  - **End Squad (エンド班 — Total: 16, Leader: 1)**: End conquest / Dragon fight (5), End-exclusive resource gathering (5), Support (5). All members first gather materials to locate and activate the End Portal.
+  - **Ancient City Squad (古代都市班 — Total: 11, Leader: 1)**: Warden conquest (5), Combat support & sculk/loot gathering (5).
+  - **Inter-Squad Coordination / Mutual Support (相互補完 — Total: 3)**: Facilitates item handoffs and communication across exploration squads.
+
+*(Note: Please also review the headcount arithmetic [1 + 19 + 52 + 3 + 121 = 196 vs 193] and recommend any additional essential roles needed for vanilla-near completion, such as tool/armor crafting, enchanting, potion brewing, and surface minecart rail engineering.)*
+
+---
+
+### 3. The 15 Mandatory Behavioral Rules to Architect For
+
+1. Friendly mobs, players, and neutral mobs must NEVER be killed except when culling overbred livestock.
+2. Human players must use **Spectator Mode** so they never interfere with AIPlayers.
+3. Always stockpile supplies (food, armor, weapons/tools) before exploring.
+4. Information and commands flow strictly down and up the corporate hierarchy: `Director General > Division Chief > Squad Leader > Squad Member`.
+5. Every AIPlayer carries 1 Bed at all times to sleep at night.
+6. Cave Squads and the Ancient City Squad carry a Clock at all times and sleep in their beds when night falls.
+7. The base must NEVER be left completely empty (at least one AIPlayer stays at the base at all times).
+8. If multiple bases are constructed, each new base must be assigned its own Base Management unit.
+9. Multiple bases, mob trap towers, Nether Portals, and End Portals must all be connected to the main base via **Minecart Rail Networks** for smooth transit.
+10. Keep MODs, plugins, add-ons, texture packs, and resource packs to the **absolute minimum** to maintain a near-vanilla environment.
+11. On initial spawn, automatically grant every AIPlayer a **Book and Quill (`writable_book`)** to keep a continuous Action Diary, and stream/publish its contents on a dedicated Web page for humans to read.
+12. On initial spawn, register an **alphanumeric ID** alongside each player's name so chat messages and commands can reference players by ID.
+13. On initial spawn, automatically grant an **auto-scaling Map**, allowing all AIPlayer positions to be viewed both on the AIPlayer's game screen and on the dedicated Web page.
+14. Resource Gathering Division operates strictly within **5 chunks** of the base.
+15. Exploration Division operates strictly within **10 chunks** of the base (or within 10 chunks of the Nether Portal in the Nether, and within 10 chunks of the End Portal in the End).
+
+---
+
+### 4. Required Deliverables in Your Response
+
+Please structure your response (entirely inside a single ` ```markdown ... ``` ` code block) with the following sections:
+
+1. **Executive Architecture & Host PC Hardware Spec (GCP)**:
+   - Exact GCP machine family/types (e.g., `a3-highgpu-8g` / `a3-ultragpu-8g` + `c4-standard-192` or unified/coupled high-speed VPC topology), CPU, RAM, GPU VRAM math, and **Local NVMe SSD RAID-0** layout.
+   - How to achieve 2,193 concurrent connections (193 Mineflayer bots + 2,000 Java/Bedrock Spectators via Folia + Velocity + GeyserMC/Floodgate) at a stable 20 TPS.
+2. **Latest Qwen LLM & VLM Deployment Stack**:
+   - Exact model identifiers, quantization/precision (BF16 / FP8), vLLM/SGLang launch flags, hierarchical prompt routing (Director -> Chief -> Leader -> Member), and how the VLM analyzes the Minecraft server screen + Host PC metrics.
+3. **Complete Monthly & Annual Cost Breakdown Table (USD & JPY at 1 USD = 150 JPY)**:
+   - Compare On-Demand, 1-Year CUD, and 3-Year CUD.
+4. **Crowdfunding Strategy & Backer Reward Report (`ProjectZ × Nanndemoya`)**:
+   - Funding goal tiers, cost-per-day/month metrics, and concrete backer reward tiers (Spectator VIP access, AIPlayer diary sponsorship, naming rights, research report access, etc.) compliant with Minecraft EULA.
+5. **Web Portal Upgrade Code & Machine-Readable JSON Config**:
+   - Provide a ` ```json ` block with `"projectz_gcp_spec"` containing the exact numbers, machine types, costs, and crowdfunding tiers so our website updater script (`apply_assist_output.py` / web studio) can automatically upgrade the draft websites (`index.html` and `crowdfunding.html`).
+   - Provide production-ready HTML/JS/CSS component snippets or backend telemetry API code to further enhance the ProjectZ draft websites.
+
+REMEMBER: Wrap your ENTIRE output inside a single ` ```markdown ... ``` ` code block so I can copy-paste it directly.
+=== PROMPT END ===
+
+
+================================================================================
+第3部：Gemini Cloud Assist の回答を使って下書きWebサイトを改善する手順
+================================================================================
+
+GCP上の Gemini Cloud Assist から上記のプロンプトに対する回答（マークダウンコード）を取得したら、
+以下の【方法A：ブラウザ上でワンクリック反映】または【方法B：コマンドラインでファイル更新】の
+どちらでも下書きWebサイト（`AIMinecraft/web/`）を即座にアップデート・改善できます。
+
+【方法A：ブラウザ上で直接コピペして反映する（推奨・手軽）】
+1. `AIMinecraft/web/index.html` または `AIMinecraft/web/crowdfunding.html` をブラウザで開きます。
+2. 画面右上の「✨ Assist出力コード取込・改善」ボタンをクリックします。
+3. Gemini Cloud Assist からコピーしたマークダウンコードをテキストエリアに貼り付け、
+   「サイトへ反映して改善」ボタンを押します。
+4. マークダウン内のスペック表・予算見積もり・JSONデータ・解説セクションが自動解析され、
+   情報発信サイトとクラウドファンディングサイトの両方に即座に反映されます。
+5. 「更新済みデータをエクスポート」ボタンで改善後の設定ファイルを保存できます。
+
+【方法B：PythonスクリプトでHTML/データファイルを直接更新する】
+1. Gemini Cloud Assist の出力を `AIMinecraft/assist_output.md` として保存します。
+2. ターミナルで以下のコマンドを実行します：
+   ```bash
+   python3 /Volumes/ZSSD/GitHub/repository/ColabTool/AIMinecraft/scripts/apply_assist_output.py \
+     /Volumes/ZSSD/GitHub/repository/ColabTool/AIMinecraft/assist_output.md
+   ```
+3. `AIMinecraft/web/assist_data.js` および下書きWebサイトの表示データが最新の内容で自動更新されます。

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProjectZ × Nanndemoya クラウドファンディング特設サイト＆見返りレポート（Assistコード反映版）</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body>
+  <!-- 注意書きトップバー -->
+  <div class="ai-notice-bar">
+    ⚠️ <strong>注意書き：</strong>この計画には、AIの活用が前提になっています。あらかじめご承知おきください。
+  </div>
+
+  <!-- ヘッダーナビゲーション -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand-logo">
+        <span>💎 ProjectZ Crowdfunding</span>
+        <span class="brand-badge">Powered by zuyasi &amp; Nanndemoya</span>
+      </a>
+      <nav class="nav-links">
+        <a href="./index.html" class="nav-link">📡 情報発信・解説ポータルへ戻る</a>
+        <a href="#cf-tiers" class="nav-link active">🎁 4段階サブスクリターン</a>
+        <a href="#cf-id-preview" class="nav-link">🏷️ Gold Sponsor ID体験</a>
+        <a href="#cf-budget" class="nav-link">💰 GCP完全コスト表</a>
+        <button class="btn btn-primary open-assist-modal-btn" type="button">✨ Assist出力コード取込・改善</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- クラファン ヒーロー -->
+    <section class="hero">
+      <div class="hero-tags">
+        <span class="tag amber">ProjectZ × Nanndemoya 継続型クラウドファンディング</span>
+        <span class="tag" id="assist-status-badge">✅ GCP Gemini Cloud Assist 設計・見積もり完全反映済</span>
+        <span class="tag cyan">Mojang 商用利用ガイドライン (EULA) 100%準拠</span>
+      </div>
+      <h1>8x NVIDIA H200 (Qwen3-235B) × 193体の自律AI文明を24時間365日支える継続ファンディング</h1>
+      <p class="lead">
+        ProjectZ は、GCP最高峰の <strong><code>a3-ultragpu-8g</code> (8x H200 / 1,128GB VRAM)</strong> と
+        <strong><code>c4-standard-192</code> (Folia + Velocity 2,193名収容)</strong> を24時間365日無停止で稼働させます。
+        この超大型インフラを持続可能にするため、<strong>Nanndemoya</strong> と提携し、Mojang EULA に100%準拠した
+        <strong>4段階の月額サブスクリプション・リターン（Iron / Gold / Diamond / Netherite）</strong> による継続ファンディングを展開します。
+      </p>
+
+      <!-- Key Cost Metrics (Assist Section 4) -->
+      <div class="kpi-grid" style="margin-bottom:1.5rem;">
+        <div class="kpi-card">
+          <div class="kpi-label">Cost Per Day (On-Demand 1日あたり)</div>
+          <div class="kpi-value" id="metric-day-cost">$2,445.56 (¥366,834 / 日)</div>
+          <div class="kpi-sub">24時間フル稼働時の日次ランニングコスト</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Cost Per Hour (On-Demand 1時間あたり)</div>
+          <div class="kpi-value" id="metric-hour-cost">$101.90 (¥15,285 / 時間)</div>
+          <div class="kpi-sub">8x H200 + 192 vCPU + Fast VPC + GCS同期</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">1-Yr CUD 月額コスト (~37% Off)</div>
+          <div class="kpi-value" id="metric-cud1-monthly">$46,665.05 (¥6,999,758 / 月)</div>
+          <div class="kpi-sub">年間 $559,980.60 (¥83,997,090 / 年)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">3-Yr CUD 月額コスト (~55% Off)</div>
+          <div class="kpi-value" id="metric-cud3-monthly">$33,675.03 (¥5,051,255 / 月)</div>
+          <div class="kpi-sub">年間 $404,100.36 (¥60,615,054 / 年)</div>
+        </div>
+      </div>
+
+      <!-- 月次資金調達プログレス＆CUD目標切替シミュレーター -->
+      <div class="cf-progress-box" style="margin-bottom:0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <span style="font-size:0.88rem; font-weight:700; color:#fbbf24;">🎯 目標比較モード切替（CUD割引モデル）：</span>
+          <div class="filter-bar" style="margin-bottom:0;">
+            <button class="filter-btn billing-mode-btn" data-mode="3yr_cud" type="button">3-Yr CUD 目標 (¥5,051,255/月)</button>
+            <button class="filter-btn billing-mode-btn active" data-mode="1yr_cud" type="button">1-Yr CUD 目標 (¥6,999,758/月)</button>
+            <button class="filter-btn billing-mode-btn" data-mode="ondemand" type="button">On-Demand 目標 (¥11,005,011/月)</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <div style="font-size:0.85rem; color:var(--text-secondary);">現在の月次支援総額（MRR シミュレーター）</div>
+            <div style="font-size:2.35rem; font-weight:800; color:#34d399;" id="cf-pledged-amount">¥5,120,000 / 月</div>
+            <div style="font-size:0.9rem; color:var(--text-secondary);" id="cf-target-amount">1-Yr CUD (~37% Off) 月額目標: ¥6,999,758 / 月</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.85rem; color:var(--text-secondary);">アクティブ支援者数</div>
+            <div style="font-size:1.7rem; font-weight:800; color:#fbbf24;" id="cf-backer-count">642 名 (月次サポーター)</div>
+            <div style="font-size:0.9rem; color:#22d3ee;" id="cf-progress-pct">73% カバー達成</div>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="cf-progress-fill" style="width: 73%;"></div>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-secondary);">
+          ※下の4つのティア（Iron / Gold / Diamond / Netherite）のボタンを押すと、月次ランタイム費用のカバー率をリアルタイムにシミュレーションできます。
+        </p>
+      </div>
+    </section>
+
+    <!-- セクション1: クラウドファンディングの見返り（リターン）レポート＆4段階ティア一覧 -->
+    <section class="section" id="cf-tiers">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">🎁 Backer Reward Tiers（Mojang EULA 100%準拠・4段階月額リターン）</h2>
+          <p class="section-desc">
+            人間プレイヤーは全員スペクテイターモード（ルール2）で参加しゲームプレイ上の優位性（Pay-to-Win）を持たないため、Webポータル拡張・AIPlayer命名・VIP優先観戦・研究生データ提供をリターンとして還元します。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2" id="cf-tiers-container"></div>
+    </section>
+
+    <!-- セクション2: Gold Sponsor & Diamond Overseer インタラクティブ体験プレビュー -->
+    <section class="section" id="cf-id-preview">
+      <div class="card">
+        <div style="margin-bottom:0.5rem;">
+          <span class="tag amber">Gold Sponsor (¥5,000/月) &amp; Diamond Overseer (¥15,000/月) 特典プレビュー</span>
+          <span class="tag cyan">ルール12（IDシステム）連動</span>
+        </div>
+        <h3>🏷️ AIPlayer 命名（Player ID 結合）＆ マイルストーン速報ライブプレビュー</h3>
+        <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:1rem;">
+          Gold Sponsor 以上では、193名のAIPlayerの中から1名を指名し、ゲーム内およびWebポータル上の Player ID にあなたのユーザー名を結合できます（例: <code>AZ-104_YourName</code>）。名前を入力して表示をテストしてみてください：
+        </p>
+        <div class="grid-2">
+          <div style="background:#060a12; border:1px solid var(--border-color); border-radius:10px; padding:1.1rem;">
+            <label for="gold-sponsor-name-input" style="display:block; font-size:0.85rem; color:var(--text-secondary); margin-bottom:0.45rem;">
+              あなたのスポンサー名（半角英数字）を入力：
+            </label>
+            <input type="text" id="gold-sponsor-name-input" value="YourName" placeholder="例: Nanndemoya" style="width:100%; padding:0.6rem 0.8rem; background:#111827; color:#fff; border:1px solid var(--accent-emerald); border-radius:8px; font-size:1rem;">
+            <div style="margin-top:0.85rem; font-size:0.88rem; color:var(--text-secondary);">
+              ゲーム内頭上ネームタグ ＆ チャットIDコマンド表記：<br>
+              <code id="gold-sponsor-id-preview" style="display:inline-block; margin-top:0.35rem; font-size:1.25rem; font-weight:800; color:#fbbf24; background:rgba(245,158,11,0.12); padding:0.35rem 0.75rem; border-radius:6px; border:1px solid rgba(245,158,11,0.4);">AZ-104_YourName</code>
+            </div>
+          </div>
+
+          <div style="background:#060a12; border:1px solid var(--accent-amber); border-radius:10px; padding:1.1rem;">
+            <div style="font-size:0.8rem; color:#fbbf24; font-weight:700; margin-bottom:0.35rem;">
+              ✨ Web Dashboard マイルストーン達成ハイライト通知例
+            </div>
+            <p style="font-size:0.92rem; color:var(--text-primary);">
+              🏆 <strong>[MILESTONE ACHIEVED]</strong> 第2洞窟班長 <code style="color:#fbbf24;">AZ-104_YourName</code> が Y=-54 深層にて <strong>ダイヤモンド鉱脈（計38個）</strong> を発見し、筆と本（行動日記 第14頁）に記録しました！
+            </p>
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.45rem;">
+              ※Diamond Overseer (¥15,000/月) では、さらにライブマップ上の座標ピン横にあなたのカスタムプロフィールアイコンまたは企業ロゴが表示されます。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- セクション3: GCP 完全コスト内訳表 (On-Demand / 1-Yr CUD / 3-Yr CUD) -->
+    <section class="section" id="cf-budget">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">💰 Complete Monthly &amp; Annual Cost Breakdown Table (1 USD = 150 JPY)</h2>
+          <p class="section-desc">
+            Gemini Cloud Assist が算出した 24/7/365 連続稼働時の正確なインフラコスト内訳（On-Demand / 1年CUD ~37%割引 / 3年CUD ~55%割引）です。
+          </p>
+        </div>
+        <button class="btn btn-primary open-assist-modal-btn" type="button">✨ Assist出力コードを確認・編集</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Infrastructure Component</th>
+              <th>Billing Model</th>
+              <th>Monthly Cost (USD)</th>
+              <th>Monthly Cost (JPY)</th>
+              <th>Annual Cost (USD)</th>
+              <th>Annual Cost (JPY)</th>
+            </tr>
+          </thead>
+          <tbody id="gcp-spec-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- セクション4: 稼働インフラ リアルタイムテレメトリモニター -->
+    <section class="section">
+      <projectz-telemetry-monitor></projectz-telemetry-monitor>
+    </section>
+  </main>
+
+  <!-- Gemini Cloud Assist コード取込＆サイト改善モーダル -->
+  <div class="modal-backdrop" id="assist-modal-backdrop">
+    <div class="modal-window">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <h2 style="font-size:1.35rem;">✨ GCP Gemini Cloud Assist 出力コード取込・Webサイト改善ツール</h2>
+        <button class="btn btn-outline" id="close-assist-modal-btn" type="button">✕ 閉じる</button>
+      </div>
+      <p style="font-size:0.9rem; color:var(--text-secondary);">
+        GCP上の Gemini Cloud Assist の出力内容はすでに反映済みです。さらにカスタマイズや追加の出力がある場合は以下に貼り付けて反映できます。
+      </p>
+      <textarea class="code-textarea" id="assist-code-textarea" placeholder="ここに Gemini Cloud Assist のマークダウン/JSONコードを貼り付けてください..."></textarea>
+      <div id="assist-parse-status" style="font-size:0.9rem; color:#34d399; margin-bottom:0.85rem;"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem; justify-content:space-between;">
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="apply-assist-code-btn" type="button">🚀 サイトへ反映して改善</button>
+          <button class="btn btn-amber" id="export-assist-data-btn" type="button">💾 更新済み assist_data.js を保存</button>
+        </div>
+        <button class="btn btn-outline" id="reset-assist-code-btn" type="button">Assist反映済デフォルトに戻す</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- フッター（コピーライト＆注意書き厳守） -->
+  <footer class="site-footer">
+    <p class="copyright">©︎ ProjectZ Powerd by zuyasi &amp; Nanndemoya（Nanndemoyaは、クラウドファンディング周りの機能のために提携する。）</p>
+    <p class="notice">注意書き：この計画には、AIの活用が前提になっています。あらかじめご承知おきください。</p>
+  </footer>
+
+  <script src="./assist_data.js"></script>
+  <script src="./app.js"></script>
+</body>
+
+</html>
