@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+            background-color: #090d16;
+            color: #f3f4f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background: #161f33;
+            border: 1px solid #283552;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            max-width: 560px;
+            width: 100%;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #34d399;
+            border-bottom: 1px solid #283552;
+            padding-bottom: 12px;
+            font-size: 1.35rem;
+        }
+
+        .notice {
+            background-color: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fbbf24;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            margin-bottom: 18px;
+            line-height: 1.55;
+        }
+
+        .flow-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            background: rgba(9, 13, 22, 0.7);
+            border: 1px solid #283552;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.82em;
+            color: #9ca3af;
+            margin-bottom: 18px;
+        }
+
+        .flow-step {
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #d1d5db;
+            font-weight: 700;
+        }
+
+        .flow-step.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .plan-card {
+            border: 1px solid #283552;
+            background: rgba(9, 13, 22, 0.65);
+            border-radius: 8px;
+            padding: 14px 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .plan-card:hover {
+            border-color: #38bdf8;
+        }
+
+        .plan-card.selected {
+            border-color: #10b981;
+            background-color: rgba(16, 185, 129, 0.14);
+        }
+
+        .plan-price {
+            font-weight: 800;
+            font-size: 1.05em;
+            color: #34d399;
+            white-space: nowrap;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            font-size: 0.9em;
+            color: #e5e7eb;
+        }
+
+        .field-hint {
+            font-size: 0.78em;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        input[type="text"],
+        input[type="email"] {
+            width: 100%;
+            padding: 10px 12px;
+            background: #0b111e;
+            color: #f3f4f6;
+            border: 1px solid #283552;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 0.95em;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus {
+            outline: none;
+            border-color: #10b981;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #03150e;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-back {
+            display: block;
+            text-align: center;
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #283552;
+            color: #d1d5db;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        #result {
+            display: none;
+            background-color: rgba(16, 185, 129, 0.14);
+            border: 1px solid #10b981;
+            color: #f3f4f6;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 16px;
+            line-height: 1.65;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>💎 ProjectZ × Nanndemoya 購入手続き</h2>
+        <div class="notice">
+            ※これはテスト・受付用フォームです。購入手続きを行っても実際のお金の移動・即時請求は発生しません。<br>
+            ※手続き後は <strong>支払い受付 → 支払い処理 → 適用済み</strong> の順に進み、NanndemoyaCloudのメールアドレスへ通知が届きます。
+        </div>
+
+        <div class="flow-bar">
+            <span>進行フロー:</span>
+            <span class="flow-step active">① 支払い受付</span>
+            <span>→</span>
+            <span class="flow-step">② 支払い処理</span>
+            <span>→</span>
+            <span class="flow-step">③ 適用済み（領収書）</span>
+        </div>
+
+        <form id="subForm"
+              data-initial-plan-id="<?= initialPlanId ?>"
+              data-return-url="<?= returnUrl ?>">
+            <div class="form-group">
+                <label>1. 支援プランを確認・選択してください</label>
+                <div id="planList">
+                    <? for (var i = 0; i < plans.length; i++) { ?>
+                    <div class="plan-card"
+                         data-plan-id="<?= plans[i].id ?>"
+                         data-plan-name="<?= plans[i].name ?>"
+                         data-plan-price="<?= plans[i].price ?>">
+                        <div>
+                            <input type="radio" name="planRadio" value="<?= plans[i].id ?>" required
+                                style="margin-right: 8px;">
+                            <span><?= plans[i].name ?></span>
+                        </div>
+                        <div class="plan-price">¥<?= Number(plans[i].price).toLocaleString() ?> / 月</div>
+                    </div>
+                    <? } ?>
+                </div>
+            </div>
+
+            <div class="form-group" id="sponsorGroup" style="display: none;">
+                <label for="sponsorName">2. AIPlayer スポンサー名（半角英数字 / ルール12連動）</label>
+                <input type="text" id="sponsorName" value="<?= initialSponsor ?>" placeholder="例: Nanndemoya">
+                <div class="field-hint">
+                    ゲーム内＆Webマップ表示プレビュー: <code id="sponsorIdPreview" style="color: #fbbf24; font-weight: bold;">AZ-104_YourName</code>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="userName">3. お名前（領収書宛名）</label>
+                <input type="text" id="userName" required placeholder="山田 太郎">
+            </div>
+
+            <div class="form-group">
+                <label for="userEmail">4. NanndemoyaCloud メールアドレス（@nanndemoya.*）</label>
+                <input type="email" id="userEmail" required value="<?= initialEmail ?>" placeholder="user@nanndemoya.jp">
+                <div class="field-hint">※各ステップの通知および「適用済み」時の領収書送付先となります。</div>
+            </div>
+
+            <div class="form-group">
+                <label>5. お支払い方法（シミュレーション）</label>
+                <input type="text" value="テスト用ダミーカード (****-****-****-4242)" disabled
+                    style="background: #060911; color: #9ca3af;">
+            </div>
+
+            <button type="submit" id="submitBtn">購入手続きを確定する（支払い受付へ進む）</button>
+            <a class="btn-back" href="<?= returnUrl ?>" target="_top">← 支払い確認ページ（pay.html）へ戻る</a>
+        </form>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        (function () {
+            var selectedPlan = null;
+            var formEl = document.getElementById('subForm');
+            var initialPlanId = formEl ? (formEl.getAttribute('data-initial-plan-id') || '') : '';
+            var returnUrl = formEl ? (formEl.getAttribute('data-return-url') || '') : '';
+            var sponsorGroup = document.getElementById('sponsorGroup');
+            var sponsorInput = document.getElementById('sponsorName');
+            var sponsorPreview = document.getElementById('sponsorIdPreview');
+
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function hasNamingPerk(planId) {
+                return (
+                    planId === 'gold-sponsor' ||
+                    planId === 'diamond-overseer' ||
+                    planId === 'netherite-partner'
+                );
+            }
+
+            function updateSponsorPreview() {
+                if (!sponsorInput || !sponsorPreview) return;
+                var clean = sponsorInput.value.trim().replace(/[^a-zA-Z0-9_]/g, '') || 'YourName';
+                sponsorPreview.textContent = 'AZ-104_' + clean;
+            }
+
+            function selectCard(cardEl) {
+                if (!cardEl) return;
+                document.querySelectorAll('.plan-card').forEach(function (c) {
+                    c.classList.remove('selected');
+                });
+                cardEl.classList.add('selected');
+                var radio = cardEl.querySelector('input[type="radio"]');
+                if (radio) radio.checked = true;
+
+                var id = cardEl.getAttribute('data-plan-id') || '';
+                var name = cardEl.getAttribute('data-plan-name') || '';
+                var price = Number(cardEl.getAttribute('data-plan-price') || 0);
+                selectedPlan = { id: id, name: name, price: price };
+
+                if (sponsorGroup) {
+                    sponsorGroup.style.display = hasNamingPerk(id) ? 'block' : 'none';
+                }
+                updateSponsorPreview();
+            }
+
+            // カードクリック時の選択イベント登録＆初期選択プランの反映
+            var cards = document.querySelectorAll('.plan-card');
+            var matchedCard = null;
+            cards.forEach(function (card) {
+                card.addEventListener('click', function () {
+                    selectCard(card);
+                });
+                if (initialPlanId && card.getAttribute('data-plan-id') === initialPlanId) {
+                    matchedCard = card;
+                }
+            });
+
+            if (matchedCard) {
+                selectCard(matchedCard);
+            } else if (cards.length > 0 && !initialPlanId) {
+                // 未指定の場合は未選択状態のまま待機
+                updateSponsorPreview();
+            }
+
+            if (sponsorInput) {
+                sponsorInput.addEventListener('input', updateSponsorPreview);
+                updateSponsorPreview();
+            }
+
+            if (formEl) {
+                formEl.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    if (!selectedPlan) {
+                        alert('支援プランを選択してください。');
+                        return;
+                    }
+
+                    var emailVal = document.getElementById('userEmail').value.trim();
+                    if (!/@nanndemoya\.[a-zA-Z0-9.-]+$/i.test(emailVal)) {
+                        alert('NanndemoyaCloud（@nanndemoya.*）のメールアドレスを入力してください。');
+                        return;
+                    }
+
+                    var btn = document.getElementById('submitBtn');
+                    btn.disabled = true;
+                    btn.textContent = '受付処理中...';
+
+                    var payload = {
+                        planId: selectedPlan.id,
+                        planName: selectedPlan.name,
+                        price: selectedPlan.price,
+                        name: document.getElementById('userName').value.trim(),
+                        email: emailVal,
+                        sponsorName: sponsorInput ? sponsorInput.value.trim() : '',
+                        returnUrl: returnUrl
+                    };
+
+                    google.script.run
+                        .withSuccessHandler(function (response) {
+                            formEl.style.display = 'none';
+                            var resultDiv = document.getElementById('result');
+                            resultDiv.style.display = 'block';
+                            var backBtnHtml = response.returnUrl
+                                ? '<a class="btn-back" style="margin-top:16px; background:linear-gradient(135deg,#10b981,#059669); color:#03150e; border:none; font-weight:800;" href="' +
+                                  escapeHtml(response.returnUrl) +
+                                  '" target="_top">💳 支払い確認ページ（pay.html）へ戻って完了状態を確認する</a>'
+                                : '';
+
+                            resultDiv.innerHTML =
+                                '<strong style="color:#34d399; font-size:1.15em;">✅ 購入手続き（支払い受付）が完了しました</strong><br><br>' +
+                                '<strong>取引ID:</strong> <code>' + escapeHtml(response.transactionId) + '</code><br>' +
+                                '<strong>現在ステータス:</strong> <span style="color:#fbbf24; font-weight:bold;">' + escapeHtml(response.status) + '</span><br>' +
+                                '<strong>選択プラン:</strong> ' + escapeHtml(response.planName) + ' (¥' + Number(response.price).toLocaleString() + '/月)<br>' +
+                                (response.sponsorName && response.sponsorName !== '-'
+                                    ? '<strong>AIPlayer ID設定:</strong> <code>' + escapeHtml(response.sponsorName) + '</code><br>'
+                                    : '') +
+                                '<br><span style="font-size:0.9em; color:#d1d5db;">' + escapeHtml(response.message) + '</span>' +
+                                backBtnHtml;
+                        })
+                        .withFailureHandler(function (error) {
+                            alert('エラーが発生しました: ' + error.message);
+                            btn.disabled = false;
+                            btn.textContent = '購入手続きを確定する（支払い受付へ進む）';
+                        })
+                        .processMockPurchase(payload);
+                });
+            }
+        })();
+    </script>
+
+</body>
+
+</html>

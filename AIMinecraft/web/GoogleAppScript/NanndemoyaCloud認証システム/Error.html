@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+            padding: 20px;
+            background-color: #090d16;
+            color: #f3f4f6;
+            margin: 0;
+        }
+
+        .card {
+            background: #161f33;
+            border: 1px solid #283552;
+            border-top: 4px solid #f43f5e;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            max-width: 520px;
+            margin: 40px auto;
+        }
+
+        h1 {
+            color: #fb7185;
+            font-size: 22px;
+            margin-top: 0;
+        }
+
+        p {
+            line-height: 1.65;
+            color: #d1d5db;
+            font-size: 14.5px;
+        }
+
+        .info {
+            background: rgba(9, 13, 22, 0.75);
+            border: 1px solid #283552;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin: 14px 0;
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: block;
+            text-align: center;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .btn-amber {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #1a0f00;
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid #283552;
+            color: #f3f4f6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>⚠️ アクセス権限がありません</h1>
+        <p>このシステムは <strong>@nanndemoya.*</strong> のドメインを持つGoogleアカウント（NanndemoyaCloud）でのみ利用可能です。</p>
+        <div class="info">
+            現在のアカウント: <strong style="color: #fbbf24;"><?= email ?></strong>
+        </div>
+        <p style="font-size: 13px; color: #9ca3af;">
+            ※対象のアカウントをお持ちの場合は、ブラウザでGoogleアカウントを切り替えてから再度アクセスしてください。<br>
+            ※NanndemoyaCloudをまだ利用していない場合は、下のフォームから利用申請を行ってください。
+        </p>
+
+        <div class="actions">
+            <a class="btn btn-amber" href="<?= registerFormUrl ?>" target="_blank" rel="noopener noreferrer">
+                📝 NanndemoyaCloud 新規利用申請フォームを開く
+            </a>
+            <a class="btn btn-outline" href="<?= returnUrl ?>" target="_top">
+                ← 支払い確認ページ（pay.html）へ戻る
+            </a>
+        </div>
+    </div>
+</body>
+
+</html>

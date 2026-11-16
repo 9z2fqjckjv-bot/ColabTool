@@ -114,6 +114,30 @@
         </div>
       </div>
 
+      <!-- クイックプラン選択ボタンバー（押下すると選択プラン情報を保持して pay.html へ遷移） -->
+      <div class="card" style="margin-bottom:1.25rem; border-color:var(--accent-amber);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.75rem;">
+          <div>
+            <span class="tag amber">💳 プラン選択・支払い確認へ進む</span>
+            <strong style="margin-left:0.5rem; font-size:0.95rem;">ご希望の支援プランボタンを押すと、選択したプラン情報を載せた支払い確認画面（pay.html）へ移動します：</strong>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.65rem;">
+          <button class="btn btn-amber cf-select-pay-btn" type="button" data-tier-id="iron-spectator" style="justify-content:center;">
+            🛡️ Iron Spectator (¥1,500/月) を選択
+          </button>
+          <button class="btn btn-amber cf-select-pay-btn" type="button" data-tier-id="gold-sponsor" style="justify-content:center;">
+            🏆 Gold Sponsor (¥5,000/月) を選択
+          </button>
+          <button class="btn btn-amber cf-select-pay-btn" type="button" data-tier-id="diamond-overseer" style="justify-content:center;">
+            💎 Diamond Overseer (¥15,000/月) を選択
+          </button>
+          <button class="btn btn-amber cf-select-pay-btn" type="button" data-tier-id="netherite-partner" style="justify-content:center;">
+            🔥 Netherite Partner (¥50,000/月) を選択
+          </button>
+        </div>
+      </div>
+
       <div class="grid-2" id="cf-tiers-container"></div>
     </section>
 

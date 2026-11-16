@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支払い確認 — ProjectZ Crowdfunding</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body>
+    <!-- 注意書きトップバー -->
+    <div class="ai-notice-bar">
+        ⚠️ <strong>注意書き：</strong>この計画には、AIの活用が前提になっています。あらかじめご承知おきください。
+    </div>
+
+    <!-- ヘッダーナビゲーション -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="./crowdfunding.html" class="brand-logo">
+                <span>💎 ProjectZ Crowdfunding</span>
+                <span class="brand-badge">Powered by zuyasi &amp; Nanndemoya</span>
+            </a>
+            <nav class="nav-links">
+                <a href="./crowdfunding.html#cf-tiers" class="nav-link">← プラン一覧へ戻る</a>
+                <a href="./index.html" class="nav-link">📡 情報発信・解説ポータル</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="section">
+            <div class="section-header">
+                <div>
+                    <h1 class="section-title">💳 支払い確認</h1>
+                    <p class="section-desc">お客様が選択されたプランは以下の通りです。</p>
+                </div>
+            </div>
+
+            <!-- 購入手続き完了後のリダイレクト通知バナー（購入手続きフォームGASから戻った際に表示） -->
+            <div id="purchase-complete-banner" class="card" style="display: none; margin-bottom: 1.5rem; border-color: var(--accent-emerald); background: rgba(16, 185, 129, 0.12);"></div>
+
+            <!-- crowdfunding.html で選択されたプラン情報の表示エリア（pay.js が描画） -->
+            <div id="selected-plan-card" class="card" style="margin-bottom: 2rem;">
+                <p style="color: var(--text-secondary);">選択されたプラン情報を読み込んでいます...</p>
+            </div>
+
+            <!-- GoogleAppScript（購入手続きフォーム/コード.gs の fetchSubscriptionPlans）スクレイピング連携用プラン定義 -->
+            <div id="gas-plan-catalog" hidden aria-hidden="true">
+                <div class="plan" data-id="iron-spectator" data-name="Iron Spectator (アイアン・スペクテイター)" data-price="1500"></div>
+                <div class="plan" data-id="gold-sponsor" data-name="Gold Sponsor (ゴールド・スポンサー)" data-price="5000"></div>
+                <div class="plan" data-id="diamond-overseer" data-name="Diamond Overseer (ダイヤモンド・オーバーシアー)" data-price="15000"></div>
+                <div class="plan" data-id="netherite-partner" data-name="Netherite Research Partner (ネザライト・リサーチパートナー)" data-price="50000"></div>
+            </div>
+
+            <!-- 支払いステップを表示（GoogleAppScript 内の2プロジェクトと連動） -->
+            <div id="payment-steps">
+                <div class="section-header" style="margin-top: 1rem;">
+                    <div>
+                        <h2 class="section-title">🔐 支払いステップ</h2>
+                        <p class="section-desc">NanndemoyaCloud認証および購入手続きフォーム（Google Apps Script）を通じてお手続きを進めます。</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                    <!-- ステップ 1: NanndemoyaCloud認証システム -->
+                    <div class="card" id="step-1-login">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <span class="tag cyan">STEP 1</span>
+                            <span id="step-1-badge" class="tag amber">未ログイン</span>
+                        </div>
+                        <h3>1.NanndemoyaCloudにログイン</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                            NanndemoyaCloudに<a
+                                id="nanndemoya-login-link"
+                                href="https://script.google.com/macros/s/AKfycbwCyf9E3XHo4xTPHifWFLKaH4b1mYc505yc7tfwp4ffjgUDW76WUTKKjovh0pIWrbZhhg/exec">ログイン</a>します。（NanndemoyaCloudを利用していない場合は<a
+                                href="https://forms.gle/sL9LdSRsmqAwroCGA" target="_blank" rel="noopener noreferrer">こちら</a>）
+                        </p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+                            <a id="nanndemoya-login-btn"
+                                href="https://script.google.com/macros/s/AKfycbwCyf9E3XHo4xTPHifWFLKaH4b1mYc505yc7tfwp4ffjgUDW76WUTKKjovh0pIWrbZhhg/exec"
+                                class="btn btn-primary">
+                                🔑 NanndemoyaCloudで認証・ログインする
+                            </a>
+                            <a href="https://forms.gle/sL9LdSRsmqAwroCGA" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+                                📝 NanndemoyaCloud 新規利用申請フォーム
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- ステップ 2: ログイン情報の取得・一時保存 -->
+                    <div class="card" id="step-2-session">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <span class="tag cyan">STEP 2</span>
+                            <span id="step-2-badge" class="tag amber">待機中</span>
+                        </div>
+                        <h3>2.ログイン情報の取得</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 0.85rem;">
+                            正常にログインがされるとこのページに自動でリダイレクトされ、情報が読み込まれ、一時的に保存されます。
+                        </p>
+                        <div id="nanndemoya-auth-status" style="background: rgba(9, 13, 22, 0.7); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.9rem 1rem; font-size: 0.92rem; color: var(--text-secondary);">
+                            現在のステータス：NanndemoyaCloud（<code>@nanndemoya.*</code>）のログイン情報はまだ読み込まれていません。
+                        </div>
+                    </div>
+
+                    <!-- ステップ 3: 購入手続きフォーム -->
+                    <div class="card" id="step-3-purchase">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <span class="tag cyan">STEP 3</span>
+                            <span id="step-3-badge" class="tag amber">ステップ1のログイン後に手続き可能</span>
+                        </div>
+                        <h3>3.購入手続き</h3>
+                        <p style="margin-bottom: 0.85rem;">
+                            上記に表示されている選択されたプランが正しいかを確認の上、<a
+                                id="purchase-form-link"
+                                data-gas-url="https://script.google.com/macros/s/AKfycbyTQ_9Q4xE7SlcWzXpYU1J2fHk-maW9du_y8Q3DEQxKD3fphD_r3DksZ10Wu6LhU7aeEQ/exec"
+                                href="https://script.google.com/macros/s/AKfycbyTQ_9Q4xE7SlcWzXpYU1J2fHk-maW9du_y8Q3DEQxKD3fphD_r3DksZ10Wu6LhU7aeEQ/exec">ここから</a>購入手続きをしてください。
+                        </p>
+
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1rem; padding: 0.75rem 1rem; background: rgba(9, 13, 22, 0.65); border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.88rem;">
+                            <span style="color: var(--text-secondary); font-weight: 700;">進行ステータス：</span>
+                            <span class="tag amber">① 支払い受付</span>
+                            <span style="color: var(--text-muted);">→</span>
+                            <span class="tag cyan">② 支払い処理</span>
+                            <span style="color: var(--text-muted);">→</span>
+                            <span class="tag">③ 適用済み（領収書送付）</span>
+                        </div>
+
+                        <div style="color: var(--text-secondary); font-size: 0.92rem; display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1.1rem;">
+                            <p>購入手続きをすると、支払い受付→支払い処理→適用済みの順に進みます。ステップごとに、NanndemoyaCloudのメールアドレスに通知が届きます。（反映には、時間がかかることがありますので、あらかじめご承知おきください。）</p>
+                            <p>適用済みの通知が届いたにも関わらず、Minecraftサーバー等にアクセスできない場合は、目標金額が満たされているかを確認してください。</p>
+                            <p>一時的にサーバーがダウンすることもありますので、あらかじめご承知おきください。</p>
+                            <p>適用済みの通知には、領収書も含まれますので、大切に保管してください。</p>
+                        </div>
+
+                        <div id="purchase-step-notice" style="display: none; margin-bottom: 1rem; padding: 0.85rem 1rem; border-radius: 8px; font-size: 0.9rem;"></div>
+
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+                            <a id="purchase-form-btn"
+                                href="https://script.google.com/macros/s/AKfycbyTQ_9Q4xE7SlcWzXpYU1J2fHk-maW9du_y8Q3DEQxKD3fphD_r3DksZ10Wu6LhU7aeEQ/exec"
+                                class="btn btn-amber">
+                                💳 購入手続きフォームへ進む
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- フッター -->
+    <footer class="site-footer">
+        <p class="copyright">©︎ ProjectZ Powerd by zuyasi &amp; Nanndemoya（Nanndemoyaは、クラウドファンディング周りの機能のために提携する。）</p>
+        <p class="notice">注意書き：この計画には、AIの活用が前提になっています。あらかじめご承知おきください。</p>
+    </footer>
+
+    <script src="./assist_data.js"></script>
+    <script src="./pay.js"></script>
+</body>
+
+</html>

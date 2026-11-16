@@ -12,6 +12,7 @@
 
 (function () {
   const STORAGE_KEY = "PROJECTZ_ASSIST_OVERRIDE_V2";
+  const SELECTED_PLAN_STORAGE_KEY = "PROJECTZ_SELECTED_PLAN";
 
   function loadProjectData() {
     const base = window.PROJECTZ_DATA;
@@ -700,13 +701,28 @@
             <strong style="color:#22d3ee;">💡 見返り価値の分析:</strong><br>${escapeHtml(t.valueAnalysis)}
           </div>
         </div>
-        <button class="btn btn-primary cf-pledge-btn" data-price="${t.priceJpy}" data-name="${escapeHtml(t.name)}" style="width:100%; justify-content:center;">
-          このティアで月額支援をシミュレート (+¥${Number(t.priceJpy).toLocaleString()}/月)
-        </button>
+        <div style="display:flex; flex-direction:column; gap:0.55rem;">
+          <button class="btn btn-amber cf-select-pay-btn" type="button" data-tier-id="${escapeHtml(t.tierId)}" style="width:100%; justify-content:center;">
+            💳 このプランを選択して支払い確認へ (¥${Number(t.priceJpy).toLocaleString()}/月)
+          </button>
+          <button class="btn btn-primary cf-pledge-btn" type="button" data-price="${t.priceJpy}" data-name="${escapeHtml(t.name)}" style="width:100%; justify-content:center;">
+            このティアで月額支援をシミュレート (+¥${Number(t.priceJpy).toLocaleString()}/月)
+          </button>
+        </div>
       </div>
     `
       )
       .join("");
+
+    document.querySelectorAll(".cf-select-pay-btn").forEach((btn) => {
+      if (!btn.dataset.boundPay) {
+        btn.dataset.boundPay = "1";
+        btn.addEventListener("click", () => {
+          const tierId = btn.getAttribute("data-tier-id");
+          selectPlanAndGoToPay(tierId);
+        });
+      }
+    });
 
     tiersContainer.querySelectorAll(".cf-pledge-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -728,6 +744,46 @@
       });
     }
   }
+
+  function selectPlanAndGoToPay(tierId) {
+    const tiers = (state.data && state.data.crowdfundingTiers) || [];
+    const selected = tiers.find((t) => t.tierId === tierId) || tiers[0];
+    if (!selected) return;
+
+    const sponsorInput = document.getElementById("gold-sponsor-name-input");
+    const sponsorName = sponsorInput
+      ? sponsorInput.value.trim().replace(/[^a-zA-Z0-9_]/g, "") || "YourName"
+      : "YourName";
+
+    const payload = {
+      tierId: selected.tierId,
+      name: selected.name,
+      priceJpy: selected.priceJpy,
+      billingCycle: selected.billingCycle || `月額 (¥${Number(selected.priceJpy).toLocaleString()} / month)`,
+      limit: selected.limit,
+      badge: selected.badge,
+      perks: selected.perks || [],
+      valueAnalysis: selected.valueAnalysis || "",
+      sponsorName: sponsorName,
+      sponsorIdPreview: `AZ-104_${sponsorName}`,
+      selectedAt: new Date().toLocaleString("ja-JP")
+    };
+
+    try {
+      localStorage.setItem(SELECTED_PLAN_STORAGE_KEY, JSON.stringify(payload));
+      sessionStorage.setItem(SELECTED_PLAN_STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {
+      console.warn("Failed to save selected plan to storage:", e);
+    }
+
+    const params = new URLSearchParams({
+      tier: selected.tierId,
+      sponsor: sponsorName
+    });
+    window.location.href = `./pay.html?${params.toString()}`;
+  }
+
+  window.selectCrowdfundingPlan = selectPlanAndGoToPay;
 
   // ---------------------------------------------------------------------------
   // 6. Gemini Cloud Assist 出力コード取込＆サイト改善モーダル制御
