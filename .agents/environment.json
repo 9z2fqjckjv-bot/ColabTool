@@ -1,0 +1,3 @@
+{
+  "install": "sed -i '/case \\$- in/,/esac/d' ~/.bashrc 2>/dev/null || true && (command -v shellcheck >/dev/null 2>&1 || (sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq shellcheck)) && npm --prefix AIMinecraft/bot install --no-audit --no-fund --no-package-lock && pip install --no-input -q openpyxl duckduckgo-search reportlab nest_asyncio httpx numpy pytest ruff && (python3 -c 'import torch' >/dev/null 2>&1 || pip install --no-input -q --index-url https://download.pytorch.org/whl/cpu torch)"
+}
